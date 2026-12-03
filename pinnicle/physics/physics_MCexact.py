@@ -31,23 +31,23 @@ class MC_EXACT:
         
         if "D_dH" in self.output_var:
             # for MC_exact
-            Did = self.output_var.index('D_dH')
-            DdH_x = jacobian(nn_output_var, nn_input_var, i=Did, j=xid)
-            DdH_y = jacobian(nn_output_var, nn_input_var, i=Did, j=yid)
+            DdHid = self.output_var.index('D_dH')
+            DdH_x = jacobian(nn_output_var, nn_input_var, i=DdHid, j=xid)
+            DdH_y = jacobian(nn_output_var, nn_input_var, i=DdHid, j=yid)
         else:
             # for MCSteady_exact
             DdH_x = 0.
             DdH_y = 0.
 
-        if "D_smb" in self.output_var:
+        # if "D_smb" in self.output_var:
             # for MC_exact
-            Did = self.output_var.index('D_smb')
-            Dsmb_x = jacobian(nn_output_var, nn_input_var, i=Did, j=xid)
-            Dsmb_y = jacobian(nn_output_var, nn_input_var, i=Did, j=yid)
-        else:
-            # for MCSteady_exact
-            Dsmb_x = 0.
-            Dsmb_y = 0.
+        Did = self.output_var.index('D_smb')
+        Dsmb_x = jacobian(nn_output_var, nn_input_var, i=Did, j=xid)
+        Dsmb_y = jacobian(nn_output_var, nn_input_var, i=Did, j=yid)
+        # else:
+        #     # for MCSteady_exact
+        #     Dsmb_x = 0.
+        #     Dsmb_y = 0.
 
         return [Dsmb_x, Dsmb_y, DdH_x, DdH_y, R_x, R_y]
     
