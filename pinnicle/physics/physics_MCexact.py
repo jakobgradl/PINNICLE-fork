@@ -117,6 +117,28 @@ class MC_EXACT:
         vel = ppow((bkd.square(u) + bkd.square(v) + (1.0e-30)**2), 0.5)
         return vel
 
+    def u_MC2(self, nn_input_var, nn_output_var, X):
+        return self.DR_to_Hu(nn_input_var,nn_output_var)
+
+    def v_MC2(self, nn_input_var, nn_output_var, X):
+        return self.DR_to_Hv(nn_input_var,nn_output_var)
+
+    def vel_mag_MC2(self, nn_input_var, nn_output_var, X):
+        u = self.u_MC2(nn_input_var, nn_output_var, X)
+        v = self.v_MC2(nn_input_var, nn_output_var, X)
+        vel = ppow((bkd.square(u) + bkd.square(v) + (1.0e-30)**2), 0.5)
+        return vel 
+
+    def dir_MC(self, nn_input_var, nn_output_var, X):
+        qx = self.DR_to_Hu(nn_input_var,nn_output_var)
+        qy = self.DR_to_Hv(nn_input_var,nn_output_var)
+        dir = bkd.stack((qx,qy),axis=1)
+        # print('dir', dir.shape)
+        return dir
+
+    def vel_log_MC(self, nn_input_var, nn_output_var, X):
+        vel = self.vel_mag_MC(nn_input_var,nn_output_var,X)
+        return bkd.pow(vel, 1/10)
 
     ### 2.2) plug-flow with parameterised deformation (PD)
     def u_MC_pd(self, nn_input_var, nn_output_var, X):
@@ -140,6 +162,15 @@ class MC_EXACT:
         v = self.v_MC_pd(nn_input_var,nn_output_var,X)
         vel = ppow((bkd.square(u) + bkd.square(v) + 1.0e-30), 0.5)
         return vel
+
+    def vel_comps_MC_pd_GLBC(self, nn_input_var, nn_output_var, X):
+        """ get ubar,vbar,ubar_mag,ubr for hard BC of ubr==1 at grounding line
+        """
+        ubar = self.Hu_to_ubar(nn_input_var,nn_output_var)
+        vbar = self.Hv_to_vbar(nn_input_var,nn_output_var)
+        ubar_mag = ppow((bkd.square(ubar) + bkd.square(vbar) + 1.0e-30), 0.5)
+        ubr = self.ubr_to_range_GLBC(nn_input_var,nn_output_var)
+        return torch.stack([ubar,vbar,ubar_mag,ubr],axis=2)
     
 
     ### 2.3) Lliboutry model with sliding
@@ -279,11 +310,25 @@ class MC_EXACT:
     def smb_MC(self, nn_input_var, nn_output_var, X):
         """ a wrapper for PointSetOperatorBC func call, Args need to follow the requirment by deepxde
         """
-        if 'Q_x' in self.output_var:
+        if 'u' in self.output_var:
             smb = self.divQ_to_smb(nn_input_var,nn_output_var)
         else:
             smb = self.DR_to_smb(nn_input_var,nn_output_var)
         return smb
+
+    def smb_MC2(self, nn_input_var, nn_output_var, X):
+        """ a wrapper for PointSetOperatorBC func call, Args need to follow the requirment by deepxde
+        """
+        xid = self.input_var.index('x')
+        yid = self.input_var.index('y')
+        div_u = self.DR_to_smb(nn_input_var,nn_output_var)
+        H = self.get_H(nn_input_var, nn_output_var)
+        u = self.u_MC2(nn_input_var, nn_output_var, X)
+        v = self.v_MC2(nn_input_var, nn_output_var, X)
+        Hx = jacobian(H, nn_input_var, i=0, j=xid)
+        Hy = jacobian(H, nn_input_var, i=0, j=yid)
+        div_Hu = H*div_u + Hx*u + Hy*v
+        return div_Hu
 
     def mb_MC(self, nn_input_var, nn_output_var, X):
         """ a wrapper for PointSetOperatorBC func call, Args need to follow the requirment by deepxde
@@ -374,21 +419,25 @@ class MC_EXACT:
         return (b-a) * bkd.sigmoid(n) + a
         # return 1. + bkd.exp(n)
         # return n**2
+
+    def get_ubr(self, nn_input_var, nn_output_var, X):
+        ubr = self.get_ubar_ratio(nn_input_var, nn_output_var)
+        return ubr
     
     def get_ubar_ratio(self, nn_input_var, nn_output_var):
-            """ parameterised deformation for plug-flow:
-                u_bar = ubr*u_surf
-                p in [lb,1]
-    
-                get ubr from nn_output
-            """
-            ubr = self.ubr_to_range(nn_input_var,nn_output_var)
-            return ubr
+        """ parameterised deformation for plug-flow:
+            u_bar = ubr*u_surf
+            p in [lb,1]
+
+            get ubr from nn_output
+        """
+        ubr = self.ubr_to_range(nn_input_var,nn_output_var)
+        return ubr
     
     def ubr_to_range(self, nn_input_var, nn_output_var):
         """ constrain k to [lb,1]
         """
-        lb = 0.95
+        lb = 0.5
         ubrid = self.output_var.index('ubar_ratio')
         ubr1 = slice_column(nn_output_var, ubrid)
         ubr = (1.0-lb) * bkd.sigmoid(ubr1) + lb # ubr in [lb,1]
