@@ -133,7 +133,6 @@ class MC_EXACT:
         qx = self.DR_to_Hu(nn_input_var,nn_output_var)
         qy = self.DR_to_Hv(nn_input_var,nn_output_var)
         dir = bkd.stack((qx,qy),axis=1)
-        # print('dir', dir.shape)
         return dir
 
     def vel_log_MC(self, nn_input_var, nn_output_var, X):
