@@ -108,7 +108,10 @@ class NetCDFData(DataBase, Constants):
                         "please specify the mapping in 'name_map'"
                     )
                 scaling = self.parameters.scaling.get(k, 1.0)
-                self.data_dict[k] = (np.ma.asarray(data.variables[v][data_slice]).reshape(-1, 1))*scaling
+                if callable(scaling):
+                    self.data_dict[k] = scaling(np.ma.asarray(data.variables[v][data_slice]).reshape(-1, 1))
+                else:
+                    self.data_dict[k] = (np.ma.asarray(data.variables[v][data_slice]).reshape(-1, 1))*scaling
 
             if self.parameters.sample_only_inside:
                 P = np.hstack((self.X_dict[xkeys[0]], self.X_dict[xkeys[1]]))
