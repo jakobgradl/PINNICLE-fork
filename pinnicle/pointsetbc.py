@@ -17,12 +17,21 @@ class PointSetDirectionBC(dde.icbc.PointSetBC):
         )
         self.obs_uv = obs_uv
 
+    def __len__(self):
+        """Returns the total number of points in the BC."""
+        return int(self.points.shape[0]/2)
+    
     def error(self, X, inputs, outputs, beg, end, aux_var=None):
         obs = torch.as_tensor(self.obs_uv, dtype=outputs.dtype, device=outputs.device)
+        obs_u = obs[:int(obs.shape[0]/2)]
+        obs_v = obs[int(obs.shape[0]/2):]
+        
         if self.batch_size is not None:
-            obs = obs[self.batch_indices]
+            obs_u = obs_u[self.batch_indices]
+            obs_v = obs_v[self.batch_indices]
+            obs_uv = torch.stack((obs_u,obs_v),axis=1)
         pred = outputs[beg:end]                     # (N, 2): predicted u, v
-        cos = F.cosine_similarity(pred, obs, dim=1)  # (N,)
+        cos = F.cosine_similarity(pred, obs_uv, dim=1)  # (N,)
         return (1.0 - cos).unsqueeze(1)              # (N, 1) as DeepXDE expects
 
 
@@ -46,19 +55,13 @@ class PointSetDirectionOperatorBC(dde.icbc.PointSetBC):
 
     def error(self, X, inputs, outputs, beg, end, aux_var=None):
         obs = torch.as_tensor(self.obs_uv, dtype=outputs.dtype, device=outputs.device)
-        # print(obs.shape, obs.shape[0]/2)
         obs_u = obs[:int(obs.shape[0]/2)]
         obs_v = obs[int(obs.shape[0]/2):]
-        # print('obs1',obs.shape,obs)
-        # print('obs1_u',obs_u.shape,obs)
+        
         if self.batch_size is not None:
-            # print('batch_indices',self.batch_indices.shape)
             obs_u = obs_u[self.batch_indices]
             obs_v = obs_v[self.batch_indices]
             obs_uv = torch.stack((obs_u,obs_v),axis=1)
         pred = self.func(inputs, outputs, X)[beg:end]                   # (N, 2): predicted u, v
-        # print('obs2',obs_uv.shape,obs)
-        # print('obs2_u',obs_u.shape,obs)
-        # print('pred',pred.shape,pred)
         cos = F.cosine_similarity(pred, obs_uv, dim=1)  # (N,)
         return (1.0 - cos).unsqueeze(1)              # (N, 1) as DeepXDE expects
