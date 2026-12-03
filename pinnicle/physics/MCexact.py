@@ -23,10 +23,12 @@ class MCexactEquationParameter(EquationParameter, Constants):
 
     def set_default(self):
         self.input = ['x', 'y']
-        self.output = ['Q_x', 'Q_y', 'Hexp']
+        # self.output = ['Q_x', 'Q_y', 'Hexp']
+        self.output = ['u', 'v', 'Hexp']
         self.output_lb = [self.variable_lb[k] for k in self.output]
         self.output_ub = [self.variable_ub[k] for k in self.output]
-        self.data_weights = [1.0]*2 + [1.0e-3] 
+        # self.data_weights = [1.0]*2 + [1.0e-3] 
+        self.data_weights = [1.0e-8*self.yts**2.0, 1.0e-8*self.yts**2.0] + [1.0e-3] 
         self.residuals = []
         self.pde_weights = []
 
