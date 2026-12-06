@@ -23,26 +23,16 @@ class MCexactEquationParameter(EquationParameter, Constants):
 
     def set_default(self):
         self.input = ['x', 'y']
-        # self.output = ['Q_x', 'Q_y', 'Hexp']
         self.output = ['u', 'v', 'Hexp']
         self.output_lb = [self.variable_lb[k] for k in self.output]
         self.output_ub = [self.variable_ub[k] for k in self.output]
-        # self.data_weights = [1.0]*2 + [1.0e-3] 
         self.data_weights = [1.0e-8*self.yts**2.0, 1.0e-8*self.yts**2.0] + [1.0e-3] 
         self.residuals = []
         self.pde_weights = []
 
         # scalar variables: name:value
         self.scalar_variables = {'n': 3.0,
-                                 'p': 0.,
-                                 'vub': 200.0/self.yts,
-                                 'vlb': 30.0/self.yts,
-                                 'nlb': 1.,
-                                 'nub': 100.,
                                  'B':1.26802073401e+08,   # -8 degree C, cuffey
-                                'm': 3, # exponent of the Weertman friction law
-                                'rho':917,
-                                'g':9.81,
                                  }
         # self.scalar_variables = {}
 class MC_exact(EquationBase): #{{{
@@ -91,15 +81,7 @@ class MCexactHelmholtzEquationParameter(EquationParameter, Constants):
 
         # scalar variables: name:value
         self.scalar_variables = {'n': 3.0,
-                                 'p': 0.,
-                                 'vub': 200.0/self.yts,
-                                 'vlb': 30.0/self.yts,
-                                 'nlb': 1.,
-                                 'nub': 100.,
                                  'B':1.26802073401e+08,   # -8 degree C, cuffey
-                                'm': 3, # exponent of the Weertman friction law
-                                'rho':917,
-                                'g':9.81,
                                  }
         # self.scalar_variables = {}
 class MC_exact_Helmholtz(EquationBase): #{{{
