@@ -117,7 +117,7 @@ class MC_EXACT:
 
     def vel_log_MC(self, nn_input_var, nn_output_var, X):
         vel = self.vel_mag_MC(nn_input_var,nn_output_var,X)
-        return bkd.pow(vel, 1/10)
+        return torch.log10(vel)
 
     ### 2.2) plug-flow with parameterised deformation (PD)
     def u_MC_pd(self, nn_input_var, nn_output_var, X):
