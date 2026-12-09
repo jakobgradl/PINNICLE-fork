@@ -142,6 +142,10 @@ class MC_EXACT:
         vel = ppow((bkd.square(u) + bkd.square(v) + 1.0e-30), 0.5)
         return vel
 
+    def vel_log_MC_pd(self, nn_input_var, nn_output_var, X):
+        vel = self.vel_mag_MC_pd(nn_input_var,nn_output_var,X)
+        return torch.log10(vel)
+
     def vel_comps_MC_pd_GLBC(self, nn_input_var, nn_output_var, X):
         """ get ubar,vbar,ubar_mag,ubr for hard BC of ubr==1 at grounding line
         """
