@@ -305,6 +305,8 @@ def test_operator():
     assert phy.operator('CALVINGFRONT') == None
     assert phy.operator('MC_exact') == None
     assert phy.operator('MC_exact_Helmholtz') == None
+    assert phy.operator('MC_exact') == None
+    assert phy.operator('MC_exact_Helmholtz') == None
 
 def test_Physics_dummy():
     dummy = {}
