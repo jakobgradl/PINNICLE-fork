@@ -39,4 +39,6 @@ class Constants():
         self.variable_ub['R'] = 1e3
         self.variable_lb['Hexp'] = -2.
         self.variable_ub['Hexp'] = 8.5
+        self.variable_lb['ubar_ratio'] = -1.0
+        self.variable_ub['ubar_ratio'] = 1.0
        

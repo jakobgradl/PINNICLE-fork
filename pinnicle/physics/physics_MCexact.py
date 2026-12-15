@@ -98,6 +98,30 @@ class MC_EXACT:
         return vel
 
 
+    ### 2.2) plug-flow with parameterised deformation (PD)
+    def u_MC_pd(self, nn_input_var, nn_output_var, X):
+        """ a wrapper for PointSetOperatorBC func call, Args need to follow the requirment by deepxde
+        """
+        ubr = self.get_ubar_ratio(nn_input_var,nn_output_var)
+        ubar = self.Hu_to_ubar(nn_input_var,nn_output_var)
+        return ubar/ubr
+    
+    def v_MC_pd(self, nn_input_var, nn_output_var, X):
+        """ a wrapper for PointSetOperatorBC func call, Args need to follow the requirment by deepxde
+        """
+        ubr = self.get_ubar_ratio(nn_input_var,nn_output_var)
+        vbar = self.Hv_to_vbar(nn_input_var,nn_output_var)
+        return vbar/ubr
+
+    def vel_mag_MC_pd(self, nn_input_var, nn_output_var, X):
+        """ compute surface velocity magnitude (SSA)
+        """
+        u = self.u_MC_pd(nn_input_var,nn_output_var,X)
+        v = self.v_MC_pd(nn_input_var,nn_output_var,X)
+        vel = ppow((bkd.square(u) + bkd.square(v) + 1.0e-30), 0.5)
+        return vel
+
+
     ## 2) surface mass balance (smb)
     
     def DR_to_smb(self, nn_input_var, nn_output_var):
@@ -184,4 +208,19 @@ class MC_EXACT:
         Hv = self.DR_to_Hv(nn_input_var,nn_output_var)
         return ppow((bkd.square(Hu) + bkd.square(Hv) + 1.0e-30), 0.5)
     
+    def get_ubr(self, nn_input_var, nn_output_var, X):
+        """ a wrapper for PointSetOperatorBC func call, Args need to follow the requirment by deepxde
+        """
+        ubr = self.get_ubar_ratio(nn_input_var, nn_output_var)
+        return ubr
     
+    def get_ubar_ratio(self, nn_input_var, nn_output_var):
+        """ parameterised deformation:
+            u_bar = ubr*u_surf
+            constrain ubr to interval (0.5,1)
+        """
+        lb = 0.5
+        ubrid = self.output_var.index('ubar_ratio')
+        ubr1 = slice_column(nn_output_var, ubrid)
+        ubr = (1.0-lb) * bkd.sigmoid(ubr1) + lb # ubr in [lb,1]
+        return ubr
