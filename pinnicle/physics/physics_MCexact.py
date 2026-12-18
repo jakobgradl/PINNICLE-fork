@@ -219,7 +219,7 @@ class MC_EXACT:
             u_bar = ubr*u_surf
             constrain ubr to interval (0.5,1)
         """
-        lb = 0.5
+        lb = self.equations[0].parameters.scalar_variables['k_lower_bound']
         ubrid = self.output_var.index('ubar_ratio')
         ubr1 = slice_column(nn_output_var, ubrid)
         ubr = (1.0-lb) * bkd.sigmoid(ubr1) + lb # ubr in [lb,1]

@@ -170,7 +170,7 @@ class ParameterisedDeformationEquationParameter(EquationParameter, Constants):
         self.pde_weights = []
 
         # scalar variables: name:value
-        self.scalar_variables = {}
+        self.scalar_variables = {'k_lower_bound':0.5} # definitively in (0.5, 1), realistically in (0.8, 1)
 class ParameterisedDeformation(EquationBase): #{{{
     """ add sliding parameter p to the output 
     """
