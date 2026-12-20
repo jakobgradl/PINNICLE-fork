@@ -90,7 +90,7 @@ class PINN:
         # compile the model
         self.model.compile(opt, loss=loss, lr=lr, decay=decay, loss_weights=loss_weights)
 
-    def find_closest_model_file(self, path, subfolder="pinn", name="model", epochs=0, fileformat=""):
+    def find_closest_model_file(self, path, subfolder="pinn", name=None, epochs=0, fileformat=""):
         """
         Find files in {path}/{subfolder}/ with filename format:
     
@@ -101,6 +101,9 @@ class PINN:
         If file not found, will chose a backup model such that the difference
         in epochs is a tenth of the number of training epochs
         """
+
+        if name is None:
+            name = self.params.training.model_name
     
         model_dir = Path(path) / subfolder
     
@@ -145,9 +148,12 @@ class PINN:
     
         return str(best_file)
 
-    def load_model(self, path="", epochs=-1, subfolder="pinn", name="model", fileformat=""):
+    def load_model(self, path="", epochs=-1, subfolder="pinn", name=None, fileformat=""):
         """load the neural network from saved model
         """
+        if name is None:
+            name = self.params.training.model_name
+        
         # take the final epochs
         if epochs == -1:
             epochs = sum(self.params.training.epochs)
@@ -209,9 +215,13 @@ class PINN:
         path = self.check_path(path)
         self.history.save(path)
 
-    def save_model(self, path="", subfolder="pinn", name="model"):
+    def save_model(self, path="", subfolder="pinn", name=None):
         """save the neural network to the hard disk
         """
+        if name is None:
+            name = self.params.training.model_name
+        
+        
         path = self.check_path(path)
         self.model.save(f"{path}/{subfolder}/{name}")
 
@@ -309,7 +319,7 @@ class PINN:
         for it, opt in zip(iterations, self.params.training.optimizers):
             self.compile(opt=opt, epochs=it)
             self._loss_history, self._train_state = self.model.train(iterations=it, 
-                                                                     display_every=1, 
+                                                                     display_every=self.params.training.display_every, 
                                                                      disregard_previous_best=True, 
                                                                      callbacks=callbacks)
         # prepare history
@@ -340,9 +350,9 @@ class PINN:
             if params.has_ModelCheckpoint():
                 path = self.check_path("")
                 subfolder = "pinn"
-                name = "model"
+                name = f'{self.params.training.model_name}-checkpoint'
                 cpPath = f"{path}/{subfolder}/{name}"
-                callbacks.append(dde.callbacks.ModelCheckpoint(cpPath, save_better_only=True))
+                callbacks.append(dde.callbacks.ModelCheckpoint(cpPath, save_better_only=self.params.training.checkpoint_save_better_only, period=self.params.training.checkpoint_interval))
             # resampler of the collocation points
             if params.has_PDEPointResampler():
                 callbacks.append(dde.callbacks.PDEPointResampler(period=params.period))
